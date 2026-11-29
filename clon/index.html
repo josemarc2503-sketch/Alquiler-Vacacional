@@ -1,19 +1,59 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recreación · Inicio</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <header>
-      <!-- Tu marca, no la del sitio original -->
-    </header>
-    <main>
-      <!-- Pantalla 1 de 3 -->
-    </main>
-    <footer></footer>
-    <script src="./main.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstanciaClara — Alquiler Vacacional</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="top-bar">
+        <a href="index.html" class="brand">◈ EstanciaClara</a>
+        <nav class="nav" aria-label="Navegación principal">
+          <a href="index.html" class="active">Explorar</a>
+          <a href="alojamiento.html?id=1">Detalle</a>
+          <a href="favoritos.html">Favoritos (<span id="fav-count">0</span>)</a>
+        </nav>
+      </div>
+
+      <form id="filter-form" class="search-bar">
+        <label class="field">
+          <span>Llegada</span>
+          <input type="date" id="checkin">
+        </label>
+        <label class="field">
+          <span>Salida</span>
+          <input type="date" id="checkout">
+        </label>
+        <label class="field">
+          <span>Categoría</span>
+          <select id="category">
+            <option value="todas">Todas las categorías</option>
+            <option value="playa">Playa</option>
+            <option value="montana">Montaña</option>
+            <option value="ciudad">Ciudad</option>
+            <option value="cabana">Cabañas</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <button type="button" id="reset-btn" class="btn btn-outline">Limpiar</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="container">
+    <p id="results-info" class="card-sub"></p>
+    <div class="split-layout">
+      <section id="listings-grid" class="cards-grid" aria-label="Listado de alojamientos"></section>
+      <aside id="map-panel" class="map-panel" aria-label="Mapa de ubicaciones"></aside>
+    </div>
+  </main>
+
+  <button type="button" id="toggle-map-btn" class="btn btn-primary mobile-map-toggle">Mostrar mapa</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
 </html>

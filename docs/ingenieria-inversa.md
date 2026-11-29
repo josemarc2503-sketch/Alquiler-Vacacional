@@ -1,55 +1,16 @@
-# Ingeniería inversa · <Sitio de referencia>
+## 2. Problemas detectados en Airbnb y mejoras aplicadas en `clon/`
 
-> Historia H1.1. Estudia el sitio con las DevTools del navegador (F12) y documenta al menos
-> 10 hallazgos con capturas. Guarda las capturas en `docs/img/`.
->
-> Reglas: se recrea la experiencia, no la marca. No descargues sus archivos; no recrees
-> pantallas de inicio de sesión ni de pago.
+1. **Sobrecarga de scripts de terceros y bajo rendimiento inicial:** Airbnb carga múltiples paquetes de JavaScript de rastreo y analítica que elevan el tiempo de bloqueo (*Total Blocking Time*). **Solución:** Implementación en HTML, CSS y JavaScript puro sin dependencias externas pesadas.
+2. **Desplazamiento acumulativo del diseño (*CLS*) al cargar imágenes:** Las tarjetas con fotos dinámicas pueden generar saltos verticales si no reservan su proporción. **Solución:** Uso de `aspect-ratio: 4 / 3` en `.card-media` y carga diferida (`loading="lazy"`) en las imágenes.
+3. **Saturación de opciones y contraste/accesibilidad en controles:** Algunos controles secundarios y botones de acción carecen de etiquetas descriptivas claras o presentan exceso de elementos. **Solución:** Paleta propia de alto contraste (`#0f766e` sobre `#ffffff`) y atributos `aria-label` descriptivos en botones de favoritos y pines del mapa.
 
-## 1. Estructura (pestaña Elements)
+## 3. Comparativa de Lighthouse (Antes vs. Después)
 
-- ¿Qué etiquetas semánticas usa (`header`, `nav`, `main`, `article`…)? ¿Cuáles faltan?
-- ¿Cómo está organizado el layout (Flexbox, Grid)?
+| Métrica | Airbnb (Antes) | `clon/` (Después) |
+| :--- | :---: | :---: |
+| **Performance (Rendimiento)** | `XX` | `YY` |
+| **Accessibility (Accesibilidad)** | `XX` | `YY` |
+| **Best Practices (Prácticas recomendadas)** | `XX` | `YY` |
+| **SEO** | `XX` | `YY` |
 
-## 2. Sistema de diseño (pestaña Elements → Computed)
 
-| Elemento | Valor |
-| --- | --- |
-| Color principal | |
-| Color de fondo | |
-| Tipografía de títulos | |
-| Tipografía de texto | |
-| Tamaño base del texto | |
-| Espaciado típico | |
-| Radio de bordes | |
-
-## 3. Red (pestaña Network → Fetch/XHR)
-
-- ¿Qué peticiones hace al cargar? ¿A qué URL?
-- ¿Qué formato tienen los datos (JSON)? Pega un ejemplo resumido.
-- ¿Qué pasa en la red cuando filtras o buscas?
-
-## 4. Estado (pestaña Application)
-
-- ¿Qué guarda en la URL (parámetros)?
-- ¿Qué guarda en cookies y localStorage?
-
-## 5. Rendimiento y accesibilidad (pestaña Lighthouse)
-
-| Métrica | Sitio original | Mi versión |
-| --- | --- | --- |
-| Rendimiento | | |
-| Accesibilidad | | |
-| Buenas prácticas | | |
-
-## 6. Hallazgos
-
-| # | Hallazgo | Captura |
-| --- | --- | --- |
-| 1 | | |
-
-## 7. Tres mejoras que hice en mi versión (H1.3)
-
-1.
-2.
-3.
