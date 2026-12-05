@@ -82,6 +82,8 @@ Lo que NO vas a construir.
 Diagrama entidad-relación y tablas PostgreSQL con tipos, claves y restricciones.
 GitHub dibuja diagramas Mermaid; edita este ejemplo:
 
+El modelo relacional consta de **6 tablas** en PostgreSQL e incluye una **relación muchos a muchos ($N:M$)** entre `ALOJAMIENTOS` y `COMODIDADES` resuelta mediante la tabla intermedia `ALOJAMIENTO_COMODIDADES`.
+
 ```mermaid
 erDiagram
   USUARIOS ||--o{ ALOJAMIENTOS : publica
@@ -89,11 +91,13 @@ erDiagram
   USUARIOS ||--o{ RESENAS : escribe
   ALOJAMIENTOS ||--o{ RESERVAS : tiene
   ALOJAMIENTOS ||--o{ RESENAS : recibe
+  ALOJAMIENTOS ||--o{ ALOJAMIENTO_COMODIDADES : ofrece
+  COMODIDADES ||--o{ ALOJAMIENTO_COMODIDADES : incluida_en
 
   USUARIOS {
     int id PK
     text nombre
-    text correo
+    text correo UK
     text rol
     timestamptz creado_en
   }
@@ -108,6 +112,7 @@ erDiagram
     int max_huespedes
     numeric latitud
     numeric longitud
+    timestamptz creado_en
   }
 
   RESERVAS {
@@ -117,6 +122,8 @@ erDiagram
     date fecha_inicio
     date fecha_fin
     numeric total_estimado
+    text estado
+    timestamptz creado_en
   }
 
   RESENAS {
@@ -125,43 +132,17 @@ erDiagram
     int usuario_id FK
     int calificacion
     text comentario
+    timestamptz creado_en
   }
 
-CREATE TABLE usuarios (
-  id SERIAL PRIMARY KEY,
-  nombre TEXT NOT NULL,
-  correo TEXT NOT NULL UNIQUE,
-  rol TEXT NOT NULL DEFAULT 'huesped',
-  creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+  COMODIDADES {
+    int id PK
+    text nombre UK
+    text icono
+  }
 
-CREATE TABLE alojamientos (
-  id SERIAL PRIMARY KEY,
-  anfitrion_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-  titulo TEXT NOT NULL,
-  categoria TEXT NOT NULL,
-  ubicacion TEXT NOT NULL,
-  precio_noche NUMERIC(10, 2) NOT NULL CHECK (precio_noche > 0),
-  max_huespedes INTEGER NOT NULL CHECK (max_huespedes > 0),
-  latitud NUMERIC(9, 6) NOT NULL,
-  longitud NUMERIC(9, 6) NOT NULL
-);
-
-CREATE TABLE reservas (
-  id SERIAL PRIMARY KEY,
-  alojamiento_id INTEGER NOT NULL REFERENCES alojamientos(id) ON DELETE CASCADE,
-  huesped_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-  fecha_inicio DATE NOT NULL,
-  fecha_fin DATE NOT NULL,
-  total_estimado NUMERIC(10, 2) NOT NULL CHECK (total_estimado >= 0),
-  CONSTRAINT chk_fechas_validas CHECK (fecha_fin > fecha_inicio)
-);
-
-CREATE TABLE resenas (
-  id SERIAL PRIMARY KEY,
-  alojamiento_id INTEGER NOT NULL REFERENCES alojamientos(id) ON DELETE CASCADE,
-  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-  calificacion INTEGER NOT NULL CHECK (calificacion BETWEEN 1 AND 5),
-  comentario TEXT NOT NULL,
-  creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+  ALOJAMIENTO_COMODIDADES {
+    int alojamiento_id PK, FK
+    int comodidad_id PK, FK
+  }
+```
