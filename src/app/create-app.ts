@@ -1,7 +1,9 @@
+
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { createListingRoutes } from '../listings/listing.routes.ts';
 import type { Pool } from '../shared/db.ts';
 import { logger } from '../shared/logger.ts';
 
@@ -56,6 +58,8 @@ export function createApp({ pool }: { pool: Pool }) {
     await pool.query('SELECT 1');
     res.json({ status: 'ok' });
   });
+
+  app.use('/api/listings', createListingRoutes(pool));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Ruta no encontrada' });
