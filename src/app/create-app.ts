@@ -1,6 +1,3 @@
-// Arma la aplicación Express: conecta las rutas de cada funcionalidad del producto.
-// Recibe sus dependencias (el pool de la base de datos) en lugar de crearlas: así las
-// pruebas de integración pueden pasar la base de pruebas.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
@@ -10,12 +7,38 @@ import { logger } from '../shared/logger.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
-const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+type HttpErrorLike = {
+  status?: number;
+  statusCode?: number;
+  code?: string;
+  message?: string;
+};
+
+const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
   if (error instanceof ZodError) {
-    res.status(400).json({ error: 'Datos no válidos', issues: error.issues });
+    res.status(400).json({ error: 'Datos no validos', issues: error.issues });
     return;
   }
-  logger.error('Error no controlado', error);
+
+  const err = (error ?? {}) as HttpErrorLike;
+
+  if (err.code === '23505') {
+    res.status(409).json({ error: 'El registro ya existe o infringe una restriccion unica' });
+    return;
+  }
+
+  if (err.code === '22P02' || err.code === '23503' || err.code === '23514') {
+    res.status(400).json({ error: 'Datos invalidos o referencia inexistente' });
+    return;
+  }
+
+  const status = err.status ?? err.statusCode;
+  if (typeof status === 'number' && status >= 400 && status < 500) {
+    res.status(status).json({ error: err.message || 'Solicitud no valida' });
+    return;
+  }
+
+  logger.error(`Error no controlado en ${req.method} ${req.originalUrl}`, error);
   res.status(500).json({ error: 'Error interno del servidor' });
 };
 
@@ -34,13 +57,10 @@ export function createApp({ pool }: { pool: Pool }) {
     res.json({ status: 'ok' });
   });
 
-  // Aquí se montarán las rutas de cada funcionalidad (listings, bookings, reviews, amenities, users).
-
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Ruta no encontrada' });
   });
 
-  // En producción el mismo servidor entrega el frontend ya construido (npm run build).
   if (existsSync(webDist)) {
     app.use(express.static(webDist));
     app.get(/^\/(?!api\/).*/, (_req, res) => {
