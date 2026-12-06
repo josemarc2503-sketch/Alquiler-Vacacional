@@ -10,23 +10,50 @@ Este proyecto usa **screaming architecture** (arquitectura que grita): al abrir 
 
 ## Estructura
 
-```
+```text
 src/
-├── tasks/                  ← FUNCIONALIDAD de ejemplo: reemplázala por las tuyas
-│   ├── task.model.ts       tipos + validación Zod (los usan la API y el frontend)
-│   ├── task.repository.ts  SQL escrito a mano y parametrizado
-│   ├── task.routes.ts      endpoints HTTP de la funcionalidad
-│   ├── task.api.ts         llamadas del frontend a esos endpoints
-│   └── task.view.ts        pantalla (DOM)
-├── shared/                 ← lo técnico y reutilizable, sin reglas de ningún negocio
-│   ├── config.ts  db.ts  logger.ts  http-client.ts  operation-log.ts
-│   ├── structures/         tus estructuras de datos (E3): pila, lista, cola, tabla hash
-│   └── algorithms/         tus algoritmos (E4): ordenamiento, búsqueda, benchmark
-└── app/                    ← arranque: conecta las funcionalidades
-    ├── server.ts           arranca la API y maneja las señales (SIGINT, SIGTERM)
-    ├── create-app.ts       monta las rutas de cada funcionalidad
-    └── web/                index.html, main.ts (arranca las pantallas), styles.css
-```
+├── listings/           # Alojamientos: propiedades, precios, categorías y disponibilidad
+│   ├── listing.model.ts
+│   ├── listing.repository.ts
+│   ├── listing.routes.ts
+│   ├── listing.api.ts
+│   └── listing.view.ts
+├── bookings/           # Reservas: estadías, fechas, estados y cálculo de totales
+│   ├── booking.model.ts
+│   ├── booking.repository.ts
+│   ├── booking.routes.ts
+│   ├── booking.api.ts
+│   └── booking.view.ts
+├── reviews/            # Reseñas: calificaciones (1-5) y comentarios por alojamiento
+│   ├── review.model.ts
+│   ├── review.repository.ts
+│   ├── review.routes.ts
+│   ├── review.api.ts
+│   └── review.view.ts
+├── amenities/          # Comodidades: catálogo y relación N:M con alojamientos
+│   ├── amenity.model.ts
+│   ├── amenity.repository.ts
+│   ├── amenity.routes.ts
+│   ├── amenity.api.ts
+│   └── amenity.view.ts
+├── users/              # Usuarios: perfiles de huéspedes, anfitriones y administradores
+│   ├── user.model.ts
+│   ├── user.repository.ts
+│   ├── user.routes.ts
+│   ├── user.api.ts
+│   └── user.view.ts
+├── shared/             # Infraestructura técnica compartida sin reglas de negocio
+│   ├── config.ts
+│   ├── db.ts
+│   ├── logger.ts
+│   ├── http-client.ts
+│   ├── operation-log.ts
+│   ├── structures/
+│   └── algorithms/
+└── app/                # Arranque HTTP y montaje de rutas/vistas
+    ├── server.ts
+    ├── create-app.ts
+    └── web/
 
 ## Cómo se ve en un producto real
 
