@@ -16,11 +16,52 @@
 // En la defensa te preguntarán: ¿qué es un descriptor?, ¿por qué hay que cerrarlo?,
 // ¿qué pasa si el proceso muere sin cerrarlo?
 
+import { mkdir, open } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { logger } from './logger.js';
+
+export type OperationLogEntry = {
+  action: string;
+  entity: string;
+  id?: number;
+};
+
 export type OperationLog = {
-  write(entry: { action: string; entity: string; id?: number }): Promise<void>;
+  write(entry: OperationLogEntry): Promise<void>;
   close(): Promise<void>;
 };
 
-export async function openOperationLog(_path: string): Promise<OperationLog> {
-  throw new Error('Pendiente: historia H5.2');
+export async function openOperationLog(filePath: string): Promise<OperationLog> {
+  await mkdir(dirname(filePath), { recursive: true });
+  const handle = await open(filePath, 'a');
+  let closed = false;
+
+  logger.info('Operation log abierto', { path: filePath, fd: handle.fd });
+
+  return {
+    async write(entry: OperationLogEntry): Promise<void> {
+      if (closed) {
+        throw new Error('OperationLog ya está cerrado');
+      }
+
+      const record = {
+        timestamp: new Date().toISOString(),
+        action: entry.action,
+        entity: entry.entity,
+        ...(entry.id !== undefined ? { id: entry.id } : {}),
+      };
+
+      const line = `${JSON.stringify(record)}\n`;
+      await handle.write(line, undefined, 'utf8');
+    },
+
+    async close(): Promise<void> {
+      if (closed) {
+        return;
+      }
+      closed = true;
+      await handle.close();
+      logger.info('Operation log cerrado', { path: filePath, fd: handle.fd });
+    },
+  };
 }
